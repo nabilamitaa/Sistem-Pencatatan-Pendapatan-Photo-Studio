@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f654f">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <title>Kilas Studio | Akuntansi Pendapatan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app-final.css?v=20">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="revenue-app.js?v=16" defer></script>
+</head>
+<body>
+  <main id="login-screen" class="login-screen" hidden>
+    <section class="login-brand">
+      <div class="login-logo"><img src="assets/logo.svg" alt="" width="48" height="48"><div><strong>Kilas Studio</strong><small>Sistem Pendapatan</small></div></div>
+
+      <div class="login-scene" aria-hidden="true">
+        <div class="login-strip strip-back">
+          <div class="shot shot-d"></div><div class="shot shot-b"></div><div class="shot shot-a"></div>
+        </div>
+        <div class="login-strip strip-front">
+          <div class="shot shot-a"></div>
+          <div class="shot shot-b"></div>
+          <div class="shot shot-c"></div>
+          <div class="shot shot-d"></div>
+          <p class="strip-caption">Kilas Studio</p>
+        </div>
+
+        <div class="float-card card-payment">
+          <span class="float-icon paid"><i data-lucide="check"></i></span>
+          <div><small>Pembayaran diterima</small><strong>Rp 777.000</strong><span>QRIS, Paket Reguler</span></div>
+        </div>
+        <div class="float-card card-chart">
+          <small>Pendapatan minggu ini</small>
+          <div class="mini-bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:42%"></i><i style="height:70%"></i><i style="height:62%"></i><i class="peak" style="height:92%"></i><i style="height:74%"></i></div>
+        </div>
+        <div class="float-card card-journal">
+          <span class="float-icon"><i data-lucide="scale"></i></span>
+          <div><small>Neraca saldo</small><strong>Seimbang</strong></div>
+        </div>
+      </div>
+
+      <div class="login-copy">
+        <h1>Setiap jepretan tercatat. Setiap rupiah terlacak.</h1>
+        <p>Jadwal sesi, pembayaran, piutang, dan jurnal sewa ruang foto studio dalam satu ruang kerja.</p>
+      </div>
+    </section>
+
+    <section class="login-side">
+      <form id="login-form" class="login-card">
+        <img class="login-card-logo" src="assets/logo.svg" alt="Kilas Studio" width="52" height="52">
+        <div>
+          <h2>Masuk ke ruang kerja</h2>
+          <p class="login-sub">Gunakan akun admin yang terdaftar di Supabase.</p>
+        </div>
+        <label>Email
+          <span class="input-icon"><i data-lucide="mail"></i><input name="email" type="email" autocomplete="username" placeholder="nama@kilasstudio.com" required></span>
+        </label>
+        <label>Password
+          <span class="input-icon"><i data-lucide="lock"></i><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+            <button type="button" id="toggle-password" class="toggle-password" aria-label="Tampilkan password" aria-pressed="false"><i data-lucide="eye"></i></button></span>
+        </label>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary">Masuk</button>
+        <p class="login-note"><i data-lucide="shield-check"></i>Akses khusus admin. Lupa password? Hubungi pemilik studio.</p>
+      </form>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <aside id="sidebar">
+      <div class="brand"><img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44"><div><strong>Kilas Studio</strong><small>Sistem Pendapatan</small></div></div>
+      <nav aria-label="Navigasi utama">
+        <p class="nav-section">Menu utama</p>
+        <button type="button" class="nav active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+        <button type="button" class="nav" data-view="transactions"><i data-lucide="receipt-text"></i><span>Transaksi Pendapatan</span></button>
+        <button type="button" class="nav" data-view="payments"><i data-lucide="credit-card"></i><span>Pembayaran</span></button>
+        <button type="button" class="nav" data-view="receivables"><i data-lucide="wallet-cards"></i><span>Piutang</span><b id="nav-receivable-count" class="nav-count" hidden></b></button>
+        <button type="button" class="nav" data-view="masters"><i data-lucide="database"></i><span>Master Data</span></button>
+        <p class="nav-section" data-roles="owner">Akuntansi</p>
+        <button type="button" class="nav" data-view="journals" data-roles="owner"><i data-lucide="book-open"></i><span>Jurnal Umum</span></button>
+        <button type="button" class="nav" data-view="ledger" data-roles="owner"><i data-lucide="library-big"></i><span>Buku Besar</span></button>
+        <button type="button" class="nav" data-view="trialbalance" data-roles="owner"><i data-lucide="scale"></i><span>Neraca Saldo</span></button>
+        <p class="nav-section" data-roles="owner">Pengawasan</p>
+        <button type="button" class="nav" data-view="reports" data-roles="owner"><i data-lucide="chart-no-axes-combined"></i><span>Laporan</span></button>
+        <button type="button" class="nav" data-view="approvals" data-roles="owner"><i data-lucide="clipboard-check"></i><span>Persetujuan</span><b id="nav-approval-count" class="nav-count alert" hidden></b></button>
+        <button type="button" class="nav" data-view="users" data-roles="owner"><i data-lucide="users"></i><span>Pengguna</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-account">
+          <span id="account-avatar" class="account-avatar">A</span>
+          <div><strong id="account-name">Pengguna</strong><small id="account-email"></small></div>
+          <span id="account-role" class="role-badge">Admin</span>
+        </div>
+        <button type="button" id="logout-button" class="logout"><i data-lucide="log-out"></i><span>Keluar</span></button>
+      </div>
+    </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
+
+    <main class="main">
+      <div class="workspace-topbar">
+        <button type="button" class="icon-button mobile-menu-button" id="mobile-menu-button" aria-label="Buka navigasi"><i data-lucide="menu"></i></button>
+        <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="topbar-page">Dashboard</strong></div>
+        <button type="button" class="icon-button bell" id="bell-button" title="Perlu perhatian" aria-label="Perlu perhatian"><i data-lucide="bell"></i><span id="bell-dot" class="bell-dot" hidden></span></button>
+        <span id="topbar-avatar" class="topbar-avatar" aria-hidden="true">A</span>
+      </div>
+
+      <header class="page-header">
+        <div><p id="page-eyebrow" class="eyebrow"></p><h1 id="page-title">Selamat datang kembali</h1><p id="page-description"></p></div>
+        <button type="button" id="new-transaction-button" class="primary"><i data-lucide="plus"></i><span>Transaksi baru</span></button>
+      </header>
+      <div id="setup-warning" class="setup-warning" hidden></div>
+
+      <section id="dashboard-view" class="view">
+        <!-- Dashboard OWNER: posisi keuangan & pengawasan -->
+        <div id="dash-owner" data-roles="owner">
+          <div class="strip" aria-label="Ringkasan keuangan">
+            <article class="frame"><span class="frame-label">Pendapatan diakui</span><strong id="recognized-revenue">Rp0</strong><small>Sesi selesai, tanpa pajak</small></article>
+            <article class="frame"><span class="frame-label">Uang diterima</span><strong id="received-cash">Rp0</strong><small>Tidak termasuk refund</small></article>
+            <article class="frame"><span class="frame-label">Piutang usaha</span><strong id="receivable-total">Rp0</strong><small id="receivable-note">Sesi selesai yang belum lunas</small></article>
+            <article class="frame"><span class="frame-label">Sesi terjadwal</span><strong id="transaction-count">0</strong><small>Belum ditandai selesai</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <div class="dashboard-main">
+              <article class="panel"><div class="panel-heading"><h2>Tren pendapatan 6 bulan</h2><span>Dari jurnal, tanpa pajak</span></div><div id="revenue-trend" class="trend-chart"></div></article>
+              <article class="panel panel-recent">
+                <div class="panel-heading"><h2>Transaksi terbaru</h2><button type="button" class="text-button" data-open-view="transactions">Lihat semua</button></div>
+                <div id="recent-transactions" class="recent-list"></div>
+              </article>
+            </div>
+            <div class="dashboard-side">
+              <article class="panel"><div class="panel-heading"><h2>Menunggu persetujuan</h2><button type="button" class="text-button" data-open-view="approvals">Buka</button></div><div id="owner-approvals-mini"></div></article>
+              <article class="panel"><div class="panel-heading"><h2>Status pembayaran</h2></div><div id="payment-status-summary"></div></article>
+              <article class="panel"><div class="panel-heading"><h2>Pendapatan per ruang</h2></div><div id="package-revenue" class="bar-list"></div></article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard ADMIN: pekerjaan hari ini -->
+        <div id="dash-admin" data-roles="admin">
+          <div class="strip" aria-label="Pekerjaan hari ini">
+            <article class="frame"><span class="frame-label">Kas saya hari ini</span><strong id="my-cash-today">Rp0</strong><small>Untuk dicocokkan saat tutup shift</small></article>
+            <article class="frame"><span class="frame-label">Sesi hari ini</span><strong id="today-session-count">0</strong><small>Di semua ruang</small></article>
+            <article class="frame"><span class="frame-label">Perlu ditandai selesai</span><strong id="need-complete-count">0</strong><small>Sesi sudah lewat</small></article>
+            <article class="frame"><span class="frame-label">Piutang perlu ditagih</span><strong id="ar-count">0</strong><small id="ar-sum">Rp0</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <div class="dashboard-main">
+              <article class="panel"><div class="panel-heading"><h2>Jadwal hari ini</h2><span id="today-label"></span></div><div id="today-schedule" class="schedule"></div></article>
+              <article class="panel"><div class="panel-heading"><h2>Perlu ditandai selesai</h2></div><div id="need-complete-list" class="recent-list"></div></article>
+            </div>
+            <div class="dashboard-side">
+              <article class="panel"><div class="panel-heading"><h2>Rekap kas saya hari ini</h2></div><div id="my-cash-breakdown"></div><p class="panel-note">Cocokkan dengan uang di laci, mutasi QRIS, dan mutasi rekening. Jika berbeda, cek transaksi Anda hari ini atau ajukan koreksi ke owner.</p></article>
+              <article class="panel"><div class="panel-heading"><h2>Pengajuan saya</h2></div><div id="my-requests"></div></article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="transactions-view" class="view" hidden>
+        <div class="toolbar"><div class="search"><i data-lucide="search"></i><input id="transaction-search" type="search" placeholder="Cari pelanggan atau nomor transaksi" aria-label="Cari transaksi"></div><select id="payment-filter" aria-label="Filter status pembayaran"><option value="all">Semua status</option><option>Belum Dibayar</option><option>Dibayar Sebagian</option><option>Lunas</option><option>Dikembalikan</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Transaksi</th><th>Pelanggan</th><th>Ruang</th><th class="numeric">Tagihan</th><th class="numeric">Dibayar</th><th class="numeric">Sisa tagihan</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="transactions-body"></tbody></table></div>
+      </section>
+
+      <section id="payments-view" class="view" hidden>
+        <div class="toolbar"><select id="payment-method-filter" aria-label="Filter metode"><option value="all">Semua metode</option><option value="cash">Tunai</option><option value="transfer">Transfer</option><option value="qris">QRIS</option><option value="card">Kartu</option><option value="other">Lainnya</option></select><select id="payment-recorder-filter" aria-label="Filter pencatat"><option value="all">Semua pencatat</option><option value="me">Dicatat oleh saya</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Tanggal</th><th>Transaksi</th><th>Pelanggan</th><th>Metode</th><th>Dicatat oleh</th><th>Status</th><th class="numeric">Jumlah</th></tr></thead><tbody id="payments-body"></tbody></table></div>
+      </section>
+
+      <section id="receivables-view" class="view" hidden>
+        <div class="section-heading"><div><h2>Piutang usaha</h2><p>Sesi sudah selesai tetapi belum lunas. Sama dengan saldo akun 1101 Piutang Usaha.</p></div><strong id="receivables-total">Rp0</strong></div>
+        <div class="table-wrap"><table><thead><tr><th>Pelanggan</th><th>Transaksi</th><th class="numeric">Total</th><th class="numeric">Sudah dibayar</th><th class="numeric">Sisa piutang</th><th>Umur</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="receivables-body"></tbody></table></div>
+        <div class="section-heading"><div><h2>Tagihan sesi terjadwal</h2><p>Sesi belum berlangsung. Belum menjadi piutang karena jasanya belum diberikan; DP yang diterima tercatat di akun 2101.</p></div><strong id="upcoming-total">Rp0</strong></div>
+        <div class="table-wrap"><table><thead><tr><th>Pelanggan</th><th>Transaksi</th><th class="numeric">Total</th><th class="numeric">Sudah dibayar</th><th class="numeric">Sisa tagihan</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="upcoming-body"></tbody></table></div>
+      </section>
+
+      <section id="masters-view" class="view" hidden>
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-master-tab="customers">Pelanggan</button>
+          <button class="tab" type="button" data-master-tab="packages">Ruang &amp; tarif</button>
+          <button class="tab" type="button" data-master-tab="promos">Promo</button>
+          <button class="tab" type="button" data-master-tab="addons">Layanan tambahan</button>
+          <button class="tab" type="button" data-master-tab="accounts" data-roles="owner">Daftar akun</button>
+          <button class="tab" type="button" data-master-tab="settings" data-roles="owner">Pengaturan pajak</button>
+          <button class="tab" type="button" data-master-tab="profile" data-roles="owner">Profil &amp; invoice</button>
+        </div>
+        <div id="master-customers" class="master-layout"><article class="panel"><div class="panel-heading"><h2>Tambah pelanggan</h2></div><form id="customer-form" class="stack"><label>Nama<input name="full_name" minlength="2" required></label><label>Nomor telepon<input name="phone" type="tel" required></label><label class="wide">Alamat atau catatan<input name="address"></label><button type="submit" class="primary wide">Tambah pelanggan</button></form></article><article class="panel"><div class="panel-heading"><h2>Daftar pelanggan</h2><span id="customer-count"></span></div><div id="customer-list" class="master-list"></div></article></div>
+        <div id="master-packages" hidden><article class="panel"><div class="panel-heading"><h2>Ruang studio</h2><span id="room-note">Tarif per jam</span></div><div id="package-list" class="master-list"></div></article></div>
+        <div id="master-promos" class="master-layout" hidden>
+          <article class="panel" data-roles="owner"><div class="panel-heading"><h2>Buat promo</h2></div>
+            <form id="promo-form" class="stack">
+              <label>Kode<input name="code" required maxlength="20" placeholder="WISUDA" pattern="[A-Za-z0-9]+" title="Huruf dan angka saja"></label>
+              <label>Nama promo<input name="name" required placeholder="Promo musim wisuda"></label>
+              <label>Jenis<select name="kind"><option value="percent">Persen (%)</option><option value="amount">Nominal (Rp)</option></select></label>
+              <label>Nilai<input name="value" type="number" min="1" step="1" required></label>
+              <label>Minimal durasi (menit)<input name="min_duration_minutes" type="number" min="0" step="30" value="0"></label>
+              <label>Berlaku sampai<input name="valid_until" type="date"></label>
+              <button type="submit" class="primary wide">Simpan promo</button>
+            </form>
+          </article>
+          <article class="panel"><div class="panel-heading"><h2>Daftar promo</h2><span id="promo-note"></span></div><div id="promo-list" class="master-list"></div></article>
+        </div>
+        <div id="master-addons" hidden><article class="panel"><div class="panel-heading"><h2>Layanan tambahan</h2><span>Belum dapat dipilih di transaksi</span></div><div id="addon-list" class="master-list"></div></article></div>
+        <div id="master-settings" hidden><article class="panel settings-panel"><div class="panel-heading"><h2>Pengaturan pajak</h2></div>
+          <form id="settings-form" class="settings-form">
+            <label class="choice"><input type="radio" name="tax_mode" value="pkp"><span><strong>Pengusaha Kena Pajak (PKP)</strong><small>Memungut PPN dengan tarif efektif 11% (12% x DPP 11/12, PMK 131/2024). Wajib bila omzet lebih dari Rp4,8 miliar setahun.</small></span></label>
+            <label class="choice"><input type="radio" name="tax_mode" value="umkm"><span><strong>Bukan PKP (UMKM)</strong><small>Tidak memungut PPN dari pelanggan. Pajak penghasilannya PPh Final 0,5% dari omzet, ditanggung usaha.</small></span></label>
+            <p class="dialog-note">Perubahan hanya berlaku untuk transaksi baru. Pastikan pilihan sesuai status pajak usaha; bila ragu, konsultasikan ke konsultan pajak atau KPP.</p>
+            <button type="submit" class="primary">Simpan pengaturan</button>
+          </form></article></div>
+        <div id="master-profile" hidden><article class="panel profile-panel"><div class="panel-heading"><h2>Profil usaha, pembayaran, dan kebijakan</h2><span>Tampil di invoice, kuitansi, dan pesan WhatsApp</span></div>
+          <form id="profile-form" class="profile-form">
+            <fieldset><legend>Identitas studio</legend>
+              <label>Nama usaha<input name="business_name" required></label>
+              <label>Kota (untuk tanda tangan kuitansi)<input name="business_city" required></label>
+              <label class="wide">Alamat<input name="business_address" required></label>
+              <label>Telepon / WhatsApp<input name="business_phone" required></label>
+              <label>Email<input name="business_email" type="email"></label>
+              <label>NPWP (opsional)<input name="npwp" placeholder="Kosongkan jika tidak ada"></label>
+            </fieldset>
+            <fieldset><legend>Cara pembayaran</legend>
+              <label>Nama bank<input name="bank_name" required></label>
+              <label>Nomor rekening<input name="bank_account_no" required></label>
+              <label>Atas nama<input name="bank_account_name" required></label>
+              <label>DP minimal (%)<input name="dp_percent" type="number" min="0" max="100" step="1" required></label>
+              <label class="wide">Keterangan QRIS<input name="qris_note"></label>
+            </fieldset>
+            <fieldset><legend>Ketentuan</legend>
+              <label class="wide">Ketentuan pembayaran<textarea name="payment_terms" rows="2" required></textarea></label>
+              <label class="wide">Kebijakan pembatalan<textarea name="cancel_policy" rows="2" required></textarea></label>
+            </fieldset>
+            <p class="dialog-note">Nilai awal adalah contoh fiktif. Ganti dengan data studio yang sebenarnya sebelum invoice dikirim ke pelanggan.</p>
+            <button type="submit" class="primary">Simpan profil</button>
+          </form></article></div>
+        <div id="master-accounts" hidden><article class="panel"><div class="panel-heading"><h2>Daftar akun</h2></div><div id="account-list" class="master-list"></div></article></div>
+      </section>
+
+      <section id="journals-view" class="view" hidden>
+        <div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Tanggal</th><th>Keterangan</th><th class="numeric">Debit</th><th class="numeric">Kredit</th></tr></thead><tbody id="journals-body"></tbody></table></div>
+      </section>
+
+      <section id="ledger-view" class="view" hidden>
+        <div class="toolbar"><label class="inline-label">Akun<select id="ledger-account" aria-label="Pilih akun"></select></label><label class="inline-label">Dari<input id="ledger-start" type="date"></label><label class="inline-label">Sampai<input id="ledger-end" type="date"></label></div>
+        <div id="ledger-summary" class="ledger-summary"></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nomor jurnal</th><th>Keterangan</th><th class="numeric">Debit</th><th class="numeric">Kredit</th><th class="numeric">Saldo</th></tr></thead><tbody id="ledger-body"></tbody></table></div>
+      </section>
+
+      <section id="trialbalance-view" class="view" hidden>
+        <div class="toolbar"><label class="inline-label">Per tanggal<input id="trialbalance-date" type="date"></label><span id="trialbalance-badge" class="balance-badge"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Jenis</th><th class="numeric">Debit</th><th class="numeric">Kredit</th></tr></thead><tbody id="trialbalance-body"></tbody><tfoot id="trialbalance-foot"></tfoot></table></div>
+      </section>
+
+      <section id="reports-view" class="view" hidden>
+        <div class="toolbar"><label class="inline-label">Dari<input id="report-start" type="date"></label><label class="inline-label">Sampai<input id="report-end" type="date"></label><button type="button" id="apply-report" class="primary">Tampilkan</button></div>
+        <div id="report-content" class="report"></div>
+      </section>
+
+      <section id="approvals-view" class="view" hidden>
+        <div class="section-heading"><div><h2>Menunggu keputusan</h2><p>Pembatalan yang disetujui langsung dijalankan beserta refund atau DP hangus dan jurnalnya. Koreksi yang disetujui berarti sudah Anda tindak lanjuti.</p></div></div>
+        <div id="approvals-pending" class="approval-list"></div>
+        <div class="section-heading"><div><h2>Riwayat keputusan</h2></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Diajukan</th><th>Transaksi</th><th>Jenis</th><th>Alasan</th><th>Keputusan</th><th>Catatan owner</th></tr></thead><tbody id="approvals-history"></tbody></table></div>
+      </section>
+
+      <section id="users-view" class="view" hidden>
+        <div class="master-layout">
+          <article class="panel"><div class="panel-heading"><h2>Tambah admin</h2></div>
+            <form id="user-form" class="stack">
+              <label class="wide">Nama<input name="full_name" required minlength="2"></label>
+              <label class="wide">Email login<input name="email" type="email" required></label>
+              <button type="submit" class="primary wide">Tambah admin</button>
+            </form>
+            <p class="panel-note">Akun login dibuat lebih dulu di Supabase Dashboard &gt; Authentication &gt; Users (Add user atau Invite). Setelah emailnya ditambahkan di sini, admin dapat masuk ke aplikasi. Owner hanya satu dan tidak dapat ditambah dari sini.</p>
+          </article>
+          <article class="panel"><div class="panel-heading"><h2>Pengguna aplikasi</h2></div><div id="user-list" class="master-list"></div></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="transaction-dialog">
+    <form id="transaction-form">
+      <div class="dialog-head"><div><h2>Transaksi baru</h2><p class="dialog-note">Harga = tarif ruang per jam x durasi. Ruang yang sama tidak dapat dipesan di jam yang beririsan.</p></div><button type="button" class="close" aria-label="Tutup" data-close><i data-lucide="x"></i></button></div>
+      <div class="form-grid">
+        <label>Pelanggan<select name="customer_id" required></select></label>
+        <label>Ruang studio<select name="package_id" required></select></label>
+        <label>Jenis sesi<input name="event_type" required placeholder="Foto keluarga, wisuda, prewedding"></label>
+        <label>Tanggal transaksi<input name="transaction_date" type="date" required></label>
+        <label>Tanggal sesi<input name="event_date" type="date" required></label>
+        <label>Jam mulai (WIB)<input name="event_time" type="time" step="1800" required></label>
+        <label>Durasi (menit)<input name="duration_minutes" type="number" min="30" max="720" step="30" value="60" required></label>
+        <label>Status sesi<select name="service_status"><option value="Menunggu Pelaksanaan">Terjadwal (belum berlangsung)</option><option value="Selesai">Sudah selesai</option></select></label>
+        <label>Promo<select name="discount_rule_id"></select><small id="promo-hint" class="field-hint"></small></label>
+        <label data-roles="owner">Diskon manual (Rp)<input name="discount" type="number" min="0" step="1" value="0"><small class="field-hint">Khusus owner; kosongkan jika memakai promo.</small></label>
+        <label>Catatan<input name="notes" placeholder="Opsional"></label>
+        <input type="hidden" name="location" value="Studio Kilas">
+      </div>
+      <div class="receipt">
+        <div><span id="transaction-base-label">Sewa ruang</span><strong id="transaction-base">Rp0</strong></div>
+        <div><span id="transaction-discount-label">Diskon</span><strong id="transaction-discount">Rp0</strong></div>
+        <div><span>Subtotal</span><strong id="transaction-subtotal">Rp0</strong></div>
+        <div><span id="transaction-tax-label">Pajak</span><strong id="transaction-tax">Rp0</strong></div>
+        <div class="receipt-total"><span>Total tagihan</span><strong id="transaction-total">Rp0</strong></div>
+      </div>
+      <p id="transaction-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Batal</button><button type="submit" class="primary">Simpan transaksi</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="payment-dialog">
+    <form id="payment-form">
+      <div class="dialog-head"><div><h2>Catat pembayaran</h2><p id="payment-summary" class="dialog-note"></p></div><button type="button" class="close" aria-label="Tutup" data-close><i data-lucide="x"></i></button></div>
+      <input type="hidden" name="transaction_id">
+      <div class="form-grid"><label>Tanggal<input name="payment_date" type="date" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" step="1" required></label><label>Metode<select name="method"><option value="cash">Tunai</option><option value="transfer">Transfer bank</option><option value="qris">QRIS</option><option value="card">Kartu debit/kredit</option><option value="other">Lainnya</option></select></label><label>Keterangan<input name="notes" placeholder="DP, cicilan, atau pelunasan"></label></div>
+      <p id="payment-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Batal</button><button type="submit" class="primary">Simpan pembayaran</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="cancel-dialog">
+    <form id="cancel-form">
+      <div class="dialog-head"><div><h2 id="cancel-title">Batalkan transaksi</h2><p id="cancel-summary" class="dialog-note"></p></div><button type="button" class="close" aria-label="Tutup" data-close><i data-lucide="x"></i></button></div>
+      <input type="hidden" name="transaction_id">
+      <div class="form-grid single">
+        <label>Alasan pembatalan<input name="reason" required minlength="5" placeholder="Contoh: acara dibatalkan pelanggan"></label>
+        <fieldset id="cancel-settlement" class="choice-group">
+          <legend>Uang yang sudah dibayar</legend>
+          <label class="choice"><input type="radio" name="settlement" value="refund" checked><span><strong>Kembalikan ke pelanggan</strong><small>Dicatat sebagai refund dari kas atau bank.</small></span></label>
+          <label class="choice"><input type="radio" name="settlement" value="forfeit"><span><strong>Hangus</strong><small>Dicatat sebagai pendapatan pembatalan.</small></span></label>
+        </fieldset>
+        <p id="cancel-role-note" class="dialog-note"></p>
+      </div>
+      <p id="cancel-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Kembali</button><button type="submit" id="cancel-submit" class="danger-button">Batalkan transaksi</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="correction-dialog">
+    <form id="correction-form">
+      <div class="dialog-head"><div><h2>Ajukan koreksi</h2><p id="correction-summary" class="dialog-note"></p></div><button type="button" class="close" aria-label="Tutup" data-close><i data-lucide="x"></i></button></div>
+      <input type="hidden" name="transaction_id">
+      <div class="form-grid single">
+        <label>Apa yang salah dan seharusnya bagaimana?<textarea name="reason" rows="4" required minlength="5" placeholder="Contoh: pembayaran PAY-2026-00012 seharusnya QRIS, bukan tunai."></textarea></label>
+        <p class="dialog-note">Data yang sudah dijurnal tidak dapat diubah langsung. Owner akan memeriksa dan melakukan koreksi (pembatalan atau jurnal pembalik).</p>
+      </div>
+      <p id="correction-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Kembali</button><button type="submit" class="primary">Kirim ke owner</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="wide-dialog">
+    <div class="dialog-head"><div><h2 id="detail-title">Detail transaksi</h2><p id="detail-subtitle" class="dialog-note"></p></div><button type="button" class="close" aria-label="Tutup" data-close><i data-lucide="x"></i></button></div>
+    <div id="detail-body"></div>
+    <div id="detail-actions" class="dialog-actions"></div>
+  </dialog>
+
+  <dialog id="document-dialog" class="document-dialog">
+    <div class="document-toolbar">
+      <div><strong id="document-title">Invoice</strong><small id="document-subtitle"></small></div>
+      <div class="document-actions">
+        <button type="button" id="document-whatsapp" class="secondary"><i data-lucide="message-circle"></i><span>Kirim via WhatsApp</span></button>
+        <button type="button" id="document-print" class="primary"><i data-lucide="printer"></i><span>Cetak / simpan PDF</span></button>
+        <button type="button" class="close" aria-label="Tutup" data-close><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <div class="document-stage"><div id="document-paper" class="paper"></div></div>
+  </dialog>
+
+  <div id="print-root" aria-hidden="true"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+</body>
+</html>
