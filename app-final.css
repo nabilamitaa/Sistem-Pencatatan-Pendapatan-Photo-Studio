@@ -670,11 +670,11 @@ button.recent-row:hover { background: #f7faf8; }
 /* Tren pendapatan */
 .trend-chart { height: 190px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .trend-bar { height: 100%; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; }
-.trend-fill { align-self: end; width: min(56px, 100%); border-radius: 8px 8px 3px 3px; background: var(--mint-2); }
+.trend-fill { grid-row: 2; align-self: end; width: min(56px, 100%); border-radius: 8px 8px 3px 3px; background: var(--mint-2); }
 .trend-bar.current .trend-fill { background: var(--ink-2); }
-.trend-value { font-size: .72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.trend-value { grid-row: 1; font-size: .72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .trend-bar.current .trend-value { color: var(--ink-2); }
-.trend-label { font-size: .76rem; color: var(--faint); }
+.trend-label { grid-row: 3; font-size: .76rem; color: var(--faint); }
 
 /* Pengajuan ringkas */
 .mini-request { display: grid; gap: 4px; justify-items: start; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
